@@ -1888,8 +1888,8 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 								"Writable")) {
 							//
 							info(logger, format, StringUtils.rightPad("backup", length),
-									StringUtils.trim(executeRemoteCommand(clientSession, String.join(String.join("",
-											"echo ", file, ".`date -r ", file, " ", dateFormat, "`")))));
+									StringUtils.trim(executeRemoteCommand(clientSession,
+											String.join("", "echo ", file, ".`date -r ", file, " ", dateFormat, "`"))));
 							//
 							executeRemoteCommand(clientSession, String.join("", "cp -p ", file, " ", file, ".`date -r ",
 									file, " ", dateFormat, "`"));
