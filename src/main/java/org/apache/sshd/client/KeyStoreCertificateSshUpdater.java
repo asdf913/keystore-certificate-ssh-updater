@@ -59,6 +59,7 @@ import java.util.Base64.Decoder;
 import java.util.Base64.Encoder;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.EventObject;
@@ -67,7 +68,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Properties;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
@@ -172,6 +175,8 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
+import com.google.common.collect.LinkedListMultimap;
+import com.google.common.collect.Multimap;
 import com.google.common.net.HostAndPort;
 import com.sun.jna.Pointer;
 import com.sun.jna.platform.win32.Crypt32Util;
@@ -2415,8 +2420,10 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 		//
 		connect(httpsURLConnection);
 		//
-		final List<Certificate> list = collect(
-				filter(testAndApply(Objects::nonNull, getServerCertificates(httpsURLConnection), Arrays::stream, null),
+		final Certificate[] serverCertificates = getServerCertificates(httpsURLConnection);
+		//
+		List<Certificate> list = collect(
+				filter(testAndApply(Objects::nonNull, serverCertificates, Arrays::stream, null),
 						x -> isValid(DomainValidator.getInstance(),
 								longestCommonSubstring(url,
 										getName(getSubjectX500Principal(cast(X509Certificate.class, x)))))),
@@ -2430,6 +2437,28 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 			//
 		} // for
 			//
+		if (size(result) == 0) {
+			//
+			final Multimap<String, Certificate> multimap = collect(
+					testAndApply(Objects::nonNull, serverCertificates, Arrays::stream, null),
+					LinkedListMultimap::create,
+					(a, b) -> put(a,
+							longestCommonSubstring(url,
+									getName(getSubjectX500Principal(cast(X509Certificate.class, b)))),
+							b),
+					KeyStoreCertificateSshUpdater::putAll);
+			//
+			final Optional<String> optional = max(stream(keySet(multimap)),
+					Comparator.comparingInt(StringUtils::length));
+			//
+			if (optional != null && optional.isPresent()) {
+				//
+				result = testAndApply(Objects::nonNull, multimap.get(optional.get()), ArrayList::new, null);
+				//
+			} // if
+				//
+		} // if
+			//
 		disconnect(httpsURLConnection);
 		//
 		if (size(result) > 1) {
@@ -2440,6 +2469,27 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 			//
 		return testAndApply(x -> size(x) == 1, result, x -> get(x, 0), null);
 		//
+	}
+
+	private static <K, V> void putAll(final Multimap<K, V> instance,
+			final Multimap<? extends K, ? extends V> multimap) {
+		if (instance != null) {
+			instance.putAll(multimap);
+		}
+	}
+
+	private static <K, V> void put(final Multimap<K, V> instance, final K key, final V value) {
+		if (instance != null) {
+			instance.put(key, value);
+		}
+	}
+
+	private static <T> Optional<T> max(final Stream<T> instance, final Comparator<? super T> comparator) {
+		return instance != null ? instance.max(comparator) : null;
+	}
+
+	private static <K> Set<K> keySet(final Multimap<K, ?> instance) {
+		return instance != null ? instance.keySet() : null;
 	}
 
 	private static boolean isValid(final UrlValidator instance, final String value) {

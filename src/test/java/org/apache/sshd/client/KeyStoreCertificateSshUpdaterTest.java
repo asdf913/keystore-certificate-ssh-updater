@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
@@ -79,6 +80,7 @@ import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
+import com.google.common.collect.Multimap;
 import com.google.common.reflect.Reflection;
 
 import io.github.toolfactory.narcissus.Narcissus;
@@ -120,8 +122,8 @@ class KeyStoreCertificateSshUpdaterTest {
 
 	private static class IH implements InvocationHandler {
 
-		private Boolean add, test, containsKey, isSuccess, hasMoreElements, isOpened, getAsBoolean,
-				isAnnotationPresent = null;
+		private Boolean add, test, containsKey, isSuccess, hasMoreElements, isOpened, getAsBoolean, isAnnotationPresent,
+				put, putAll = null;
 
 		private Integer size, length, modifiers, applyAsInt = null;
 
@@ -244,11 +246,7 @@ class KeyStoreCertificateSshUpdaterTest {
 					//
 			} else if (proxy instanceof Stream) {
 				//
-				if (Objects.equals(name, "collect")) {
-					//
-					return null;
-					//
-				} else if (Objects.equals(name, "map")) {
+				if (contains(Arrays.asList("collect", "map", "max"), name)) {
 					//
 					return null;
 					//
@@ -422,6 +420,26 @@ class KeyStoreCertificateSshUpdaterTest {
 					return size;
 					//
 				} else if (Objects.equals(name, "getElementAt")) {
+					//
+					return null;
+					//
+				} // if
+					//
+			} else if (proxy instanceof Optional && Objects.equals(name, "max")) {
+				//
+				return null;
+				//
+			} else if (proxy instanceof Multimap) {
+				//
+				if (Objects.equals(name, "put")) {
+					//
+					return put;
+					//
+				} else if (Objects.equals(name, "putAll")) {
+					//
+					return putAll;
+					//
+				} else if (Objects.equals(name, "keySet")) {
 					//
 					return null;
 					//
