@@ -89,7 +89,7 @@ class KeyStoreCertificateSshUpdaterTest {
 
 	private static Method METHOD_ADD, METHOD_GET_NAME, METHOD_GET_CLASS, METHOD_NEW_DOCUMENT_BUILDER,
 			METHOD_ADD_CHARACTER, METHOD_IS_STATIC, METHOD_CAST, METHOD_GET_AS_BOOLEAN_AND_GET,
-			METHOD_IS_ASSIGNABLE_FROM = null;
+			METHOD_IS_ASSIGNABLE_FROM, METHOD_ANY_MATCH, METHOD_STARTS_WITH = null;
 
 	@BeforeClass
 	static void beforeClass() throws NoSuchMethodException {
@@ -118,12 +118,16 @@ class KeyStoreCertificateSshUpdaterTest {
 		(METHOD_IS_ASSIGNABLE_FROM = clz.getDeclaredMethod("isAssignableFrom", Class.class, Class.class))
 				.setAccessible(true);
 		//
+		(METHOD_ANY_MATCH = clz.getDeclaredMethod("anyMatch", Stream.class, Predicate.class)).setAccessible(true);
+		//
+		(METHOD_STARTS_WITH = clz.getDeclaredMethod("startsWith", String.class, String.class)).setAccessible(true);
+		//
 	}
 
 	private static class IH implements InvocationHandler {
 
 		private Boolean add, test, containsKey, isSuccess, hasMoreElements, isOpened, getAsBoolean, isAnnotationPresent,
-				put, putAll = null;
+				put, putAll, anyMatch = null;
 
 		private Integer size, length, modifiers, applyAsInt = null;
 
@@ -253,6 +257,10 @@ class KeyStoreCertificateSshUpdaterTest {
 				} else if (Objects.equals(name, "filter")) {
 					//
 					return proxy;
+					//
+				} else if (Objects.equals(name, "anyMatch")) {
+					//
+					return anyMatch;
 					//
 				} // if
 					//
@@ -385,7 +393,8 @@ class KeyStoreCertificateSshUpdaterTest {
 				//
 				return null;
 				//
-			} else if (proxy instanceof RuntimeMXBean && Objects.equals(name, "getName")) {
+			} else if (proxy instanceof RuntimeMXBean
+					&& contains(Arrays.asList("getName", "getInputArguments"), name)) {
 				//
 				return null;
 				//
@@ -492,11 +501,15 @@ class KeyStoreCertificateSshUpdaterTest {
 
 	private KeyStoreCertificateSshUpdater instance = null;
 
+	private IH ih = null;
+
 	@BeforeMethod
 	void beforeMethod() throws Throwable {
 		//
 		instance = cast(KeyStoreCertificateSshUpdater.class,
 				Narcissus.allocateInstance(KeyStoreCertificateSshUpdater.class));
+		//
+		ih = new IH();
 		//
 	}
 
@@ -632,8 +645,6 @@ class KeyStoreCertificateSshUpdaterTest {
 		Object[] os = null;
 		//
 		Collection<Object> collection = null;
-		//
-		IH ih = null;
 		//
 		for (int i = 0; ms != null && i < ms.length; i++) {
 			//
@@ -917,6 +928,34 @@ class KeyStoreCertificateSshUpdaterTest {
 		Assert.assertEquals(invoke(METHOD_IS_ASSIGNABLE_FROM, null, Object.class, null), Boolean.FALSE);
 		//
 		Assert.assertEquals(invoke(METHOD_IS_ASSIGNABLE_FROM, null, String.class, Object.class), Boolean.FALSE);
+		//
+	}
+
+	@Test
+	void testAnyMatch() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_ANY_MATCH, null, Stream.empty(), null), Boolean.FALSE);
+		//
+		if ((ih = ObjectUtils.getIfNull(ih, IH::new)) != null) {
+			//
+			ih.anyMatch = Boolean.FALSE;
+			//
+		} // if
+			//
+		Assert.assertEquals(invoke(METHOD_ANY_MATCH, null, Reflection.newProxy(Stream.class, ih), null),
+				ih != null ? ih.anyMatch : null);
+		//
+	}
+
+	@Test
+	void testStartsWith() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_STARTS_WITH, null, "", null), Boolean.FALSE);
+		//
+		Assert.assertEquals(invoke(METHOD_STARTS_WITH, null, "", Narcissus.allocateInstance(String.class)),
+				Boolean.FALSE);
+		//
+		Assert.assertEquals(invoke(METHOD_STARTS_WITH, null, "", ""), Boolean.TRUE);
 		//
 	}
 

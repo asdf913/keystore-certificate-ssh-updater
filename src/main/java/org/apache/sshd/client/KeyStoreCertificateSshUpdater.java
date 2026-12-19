@@ -1515,6 +1515,15 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 		//
 		if (Objects.equals(getName(getClass(FileSystems.getDefault())), "sun.nio.fs.MacOSXFileSystem")) {
 			//
+			// https://stackoverflow.com/questions/2468059/how-to-detect-that-code-is-running-inside-eclipse-ide
+			//
+			if (anyMatch(stream(getInputArguments(ManagementFactory.getRuntimeMXBean())),
+					x -> startsWith(x, "-agentlib:jdwp"))) {
+				//
+				return false;
+				//
+			} // if
+				//
 			return System.console() == null;
 			//
 		} // if
@@ -1535,6 +1544,34 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 			//
 		return false;
 		//
+	}
+
+	private static <T> boolean anyMatch(final Stream<T> instance, final Predicate<? super T> predicate) {
+		return instance != null && (Proxy.isProxyClass(getClass(instance)) || predicate != null)
+				&& instance.anyMatch(predicate);
+	}
+
+	private static boolean startsWith(final String instance, final String prefix) {
+		//
+		if (instance == null || prefix == null) {
+			//
+			return false;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), VALUE)), Collectors.toList()),
+				x -> get(x, 0), null);
+		//
+		return (field == null || Boolean.logicalAnd(Narcissus.getField(instance, field) != null,
+				Narcissus.getField(prefix, field) != null)) && instance.startsWith(prefix);
+		//
+	}
+
+	private static List<String> getInputArguments(final RuntimeMXBean instance) {
+		return instance != null ? instance.getInputArguments() : null;
 	}
 
 	private static boolean isWindows() {
