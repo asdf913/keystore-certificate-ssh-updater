@@ -49,6 +49,6 @@ Double click the jar under <b>Microsoft Windows</b> or <b>Apple MacOS</b>.
 <img width="1264" height="34" alt="image" src="https://github.com/user-attachments/assets/669d0d44-50c1-418a-98d1-da54aa2258ae" />
 
 ## FileZilla configuration folder
-The <b>FileZilla/sitemanager.xml/</b> file under <b>FOLDERID_RoamingAppData</b> folder<br/>
+The <b>FileZilla/sitemanager.xml</b> file under <b>FOLDERID_RoamingAppData</b> folder<br/>
 <a href="https://learn.microsoft.com/en-us/windows/win32/shell/knownfolderid">KNOWNFOLDERID (Knownfolders.h) - Win32 apps | Microsoft Learn</a><br/>
 <img width="493" height="128" alt="image" src="https://github.com/user-attachments/assets/5500b333-92e1-4f62-ad65-5db945118336" />
