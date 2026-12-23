@@ -1402,7 +1402,7 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 				//
 				final File file = jfc.getSelectedFile();
 				//
-				setText(tfPublicKey, exists(file) && isFile(file) ? getAbsolutePath(file) : null);
+				setText(tfPublicKey, Boolean.logicalAnd(exists(file), isFile(file)) ? getAbsolutePath(file) : null);
 				//
 			} // if
 				//
