@@ -1403,9 +1403,8 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 			if (Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode())
 					&& jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
 				//
-				final File file = jfc.getSelectedFile();
-				//
-				setText(tfPublicKey, Boolean.logicalAnd(exists(file), isFile(file)) ? getAbsolutePath(file) : null);
+				setText(tfPublicKey, testAndApply(x -> Boolean.logicalAnd(exists(x), isFile(x)), jfc.getSelectedFile(),
+						KeyStoreCertificateSshUpdater::getAbsolutePath, null));
 				//
 			} // if
 				//
