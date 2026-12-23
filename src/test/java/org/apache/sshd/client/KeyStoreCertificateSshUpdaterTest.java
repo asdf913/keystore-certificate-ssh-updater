@@ -1,7 +1,6 @@
 package org.apache.sshd.client;
 
 import java.awt.Component;
-import java.awt.Graphics;
 import java.awt.GraphicsEnvironment;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
