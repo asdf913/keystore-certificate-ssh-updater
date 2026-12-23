@@ -1467,20 +1467,20 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 			//
 			try {
 				//
-				final Map<?, ?> map = cast(Map.class, testAndApply(Objects::nonNull,
+				final Map<?, ?> m = cast(Map.class, testAndApply(Objects::nonNull,
 						toString(getData(getSystemClipboard(Toolkit.getDefaultToolkit()), DataFlavor.stringFlavor)),
 						x -> new ObjectMapper().readValue(x, Object.class), null));
 				//
-				testAndAccept(KeyStoreCertificateSshUpdater::containsKey, map, "host",
+				testAndAccept(KeyStoreCertificateSshUpdater::containsKey, m, "host",
 						(a, b) -> setText(tfHost, toString(get(a, b))));
 				//
-				testAndAccept(KeyStoreCertificateSshUpdater::containsKey, map, "port",
+				testAndAccept(KeyStoreCertificateSshUpdater::containsKey, m, "port",
 						(a, b) -> setText(tfPort, toString(get(a, b))));
 				//
-				testAndAccept(KeyStoreCertificateSshUpdater::containsKey, map, "url",
+				testAndAccept(KeyStoreCertificateSshUpdater::containsKey, m, "url",
 						(a, b) -> setText(tfUrl, toString(get(a, b))));
 				//
-				testAndAccept(KeyStoreCertificateSshUpdater::containsKey, map, "keyStore",
+				testAndAccept(KeyStoreCertificateSshUpdater::containsKey, m, "keyStore",
 						(a, b) -> setText(tfKeyStorePath, toString(get(a, b))));
 				//
 			} catch (final UnsupportedFlavorException | IOException e) {
