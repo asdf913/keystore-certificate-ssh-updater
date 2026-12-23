@@ -258,7 +258,10 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 	@Note("Public Key")
 	private AbstractButton btnPublicKey = null;
 
-	private AbstractButton btnExecute, btnReadSystemClipboard = null;
+	@Note("Execute")
+	private AbstractButton btnExecute = null;
+
+	private AbstractButton btnReadSystemClipboard = null;
 
 	private Map<String, String> map = null;
 
