@@ -1465,16 +1465,11 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 				//
 		} else if (Objects.equals(source, btnReadSystemClipboard)) {
 			//
-			final Toolkit toolkit = Toolkit.getDefaultToolkit();
-			//
-			final Clipboard clipboard = getSystemClipboard(toolkit);
-			//
 			try {
 				//
-				final Map<?, ?> map = cast(Map.class,
-						testAndApply(Objects::nonNull,
-								toString(clipboard != null ? clipboard.getData(DataFlavor.stringFlavor) : null),
-								x -> new ObjectMapper().readValue(x, Object.class), null));
+				final Map<?, ?> map = cast(Map.class, testAndApply(Objects::nonNull,
+						toString(getData(getSystemClipboard(Toolkit.getDefaultToolkit()), DataFlavor.stringFlavor)),
+						x -> new ObjectMapper().readValue(x, Object.class), null));
 				//
 				testAndAccept(KeyStoreCertificateSshUpdater::containsKey, map, "host",
 						(a, b) -> setText(tfHost, toString(get(a, b))));
@@ -1494,6 +1489,11 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 				//
 		} // if
 			//
+	}
+
+	private static Object getData(final Clipboard instance, final DataFlavor dataFlavor)
+			throws UnsupportedFlavorException, IOException {
+		return instance != null ? instance.getData(dataFlavor) : null;
 	}
 
 	private static Clipboard getSystemClipboard(final Toolkit instance) {

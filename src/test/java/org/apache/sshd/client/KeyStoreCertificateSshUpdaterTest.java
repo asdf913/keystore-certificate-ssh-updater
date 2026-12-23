@@ -3,6 +3,8 @@ package org.apache.sshd.client;
 import java.awt.Component;
 import java.awt.GraphicsEnvironment;
 import java.awt.Toolkit;
+import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.DataFlavor;
 import java.awt.event.ActionEvent;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -800,6 +802,13 @@ class KeyStoreCertificateSshUpdaterTest {
 			//
 			toString = Objects.toString(m);
 			//
+			if (Boolean.logicalAnd(Objects.equals(name = getName(m), "getData"),
+					Arrays.equals(parameterTypes, new Class<?>[] { Clipboard.class, DataFlavor.class }))) {
+				//
+				continue;
+				//
+			} // if
+				//
 			result = isStatic(m) ? Narcissus.invokeStaticMethod(m, os) : Narcissus.invokeMethod(instance, m, os);
 			//
 			if (contains(Arrays.asList(Integer.TYPE, Boolean.TYPE), getReturnType(m))
