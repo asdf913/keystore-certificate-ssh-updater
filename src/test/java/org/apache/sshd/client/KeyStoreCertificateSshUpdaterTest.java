@@ -1,6 +1,9 @@
 package org.apache.sshd.client;
 
 import java.awt.Component;
+import java.awt.Graphics;
+import java.awt.GraphicsEnvironment;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -740,6 +743,10 @@ class KeyStoreCertificateSshUpdaterTest {
 					//
 					add(collection, Narcissus.allocateInstance(getClass(Strings.CI)));
 					//
+				} else if (Objects.equals(parameterType, Toolkit.class)) {
+					//
+					add(collection, Narcissus.allocateInstance(getClass(Toolkit.getDefaultToolkit())));
+					//
 				} else if (parameterType != null && parameterType.isInterface()) {
 					//
 					if ((ih = ObjectUtils.getIfNull(ih, IH::new)) != null) {
@@ -823,8 +830,16 @@ class KeyStoreCertificateSshUpdaterTest {
 									new Class<?>[] { JTextComponent.class, Border.class, Border.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "encodeToString"),
 							Arrays.equals(parameterTypes, new Class<?>[] { Encoder.class, byte[].class }))
-					|| Boolean.logicalAnd(Objects.equals(name, "append"),
-							Arrays.equals(parameterTypes, new Class<?>[] { StringBuilder.class, Character.TYPE }))) {
+					|| Boolean
+							.logicalAnd(Objects.equals(name, "append"),
+									Arrays.equals(parameterTypes,
+											new Class<?>[] { StringBuilder.class, Character.TYPE }))
+					|| Boolean.logicalAnd(Objects.equals(name, "toString"),
+							Arrays.equals(parameterTypes, new Class<?>[] { Object.class }))
+					|| Boolean.logicalAnd(
+							Boolean.logicalAnd(Objects.equals(name, "getSystemClipboard"),
+									Arrays.equals(parameterTypes, new Class<?>[] { Toolkit.class })),
+							!GraphicsEnvironment.isHeadless())) {
 				//
 				Assert.assertNotNull(result, toString);
 				//
@@ -894,11 +909,21 @@ class KeyStoreCertificateSshUpdaterTest {
 			//
 		} // if
 			//
+			// btnExecute
+			//
 		final Object btnExecute = new JButton();
 		//
 		FieldUtils.writeDeclaredField(instance, "btnExecute", btnExecute, true);
 		//
 		instance.actionPerformed(new ActionEvent(btnExecute, 0, null));
+		//
+		// btnReadSystemClipboard
+		//
+		final Object btnReadSystemClipboard = new JButton();
+		//
+		FieldUtils.writeDeclaredField(instance, "btnReadSystemClipboard", btnReadSystemClipboard, true);
+		//
+		instance.actionPerformed(new ActionEvent(btnReadSystemClipboard, 0, null));
 		//
 	}
 
