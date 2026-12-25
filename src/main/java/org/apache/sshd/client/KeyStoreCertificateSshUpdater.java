@@ -1473,6 +1473,48 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 						toString(getData(getSystemClipboard(Toolkit.getDefaultToolkit()), DataFlavor.stringFlavor)),
 						x -> new ObjectMapper().readValue(x, Object.class), null));
 				//
+				final String host = toString(get(m, "host"));
+				//
+				HostAndPort hostAndPort = null;
+				//
+				if (host != null) {
+					//
+					final Number port = testAndApply(NumberUtils::isDigits, toString(get(m, "port")), Integer::valueOf,
+							null);
+					//
+					hostAndPort = port != null ? HostAndPort.fromParts(host, port.intValue())
+							: HostAndPort.fromHost(host);
+					//
+				} // if
+					//
+				final ListModel<?> model = jcb != null ? jcb.getModel() : null;
+				//
+				FileZillaProfile fzp = null;
+				//
+				int[] ints = null;
+				//
+				for (int i = 0; i < getSize(model); i++) {
+					//
+					if ((fzp = cast(FileZillaProfile.class, getElementAt(model, i))) == null) {
+						//
+						continue;
+						//
+					} // if
+						//
+					if (Objects.equals(fzp.getHostAndPort(), hostAndPort)) {
+						//
+						ints = ArrayUtils.add(ints, i);
+						//
+					} // if
+						//
+				} // for
+					//
+				if (ints != null && ints.length == 1 && jcb != null) {
+					//
+					jcb.setSelectedIndex(ints[0]);
+					//
+				} // if
+					//
 				testAndAccept(KeyStoreCertificateSshUpdater::containsKey, m, "host",
 						(a, b) -> setText(tfHost, toString(get(a, b))));
 				//
