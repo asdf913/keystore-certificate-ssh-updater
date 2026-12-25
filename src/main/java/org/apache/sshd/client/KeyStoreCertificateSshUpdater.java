@@ -1489,19 +1489,13 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 					//
 				final ListModel<?> model = jcb != null ? jcb.getModel() : null;
 				//
-				FileZillaProfile fzp = null;
-				//
 				int[] ints = null;
 				//
 				for (int i = 0; i < getSize(model); i++) {
 					//
-					if ((fzp = cast(FileZillaProfile.class, getElementAt(model, i))) == null) {
-						//
-						continue;
-						//
-					} // if
-						//
-					if (Objects.equals(fzp.getHostAndPort(), hostAndPort)) {
+					if (Objects.equals(
+							FileZillaProfile.getHostAndPort(cast(FileZillaProfile.class, getElementAt(model, i))),
+							hostAndPort)) {
 						//
 						ints = ArrayUtils.add(ints, i);
 						//
