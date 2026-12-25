@@ -97,7 +97,8 @@ class KeyStoreCertificateSshUpdaterTest {
 
 	private static Method METHOD_ADD, METHOD_GET_NAME, METHOD_GET_CLASS, METHOD_NEW_DOCUMENT_BUILDER,
 			METHOD_ADD_CHARACTER, METHOD_IS_STATIC, METHOD_CAST, METHOD_GET_AS_BOOLEAN_AND_GET,
-			METHOD_IS_ASSIGNABLE_FROM, METHOD_ANY_MATCH, METHOD_STARTS_WITH, METHOD_TO_HOST_AND_PORT = null;
+			METHOD_IS_ASSIGNABLE_FROM, METHOD_ANY_MATCH, METHOD_STARTS_WITH, METHOD_TO_HOST_AND_PORT,
+			METHOD_TEST_AND_GET_AS_BOOLEAN = null;
 
 	@BeforeClass
 	static void beforeClass() throws NoSuchMethodException {
@@ -132,6 +133,9 @@ class KeyStoreCertificateSshUpdaterTest {
 		//
 		(METHOD_TO_HOST_AND_PORT = clz.getDeclaredMethod("toHostAndPort", String.class, Integer.class))
 				.setAccessible(true);
+		//
+		(METHOD_TEST_AND_GET_AS_BOOLEAN = clz.getDeclaredMethod("testAndGetAsBoolean", Boolean.TYPE,
+				BooleanSupplier.class)).setAccessible(true);
 		//
 	}
 
@@ -1025,6 +1029,33 @@ class KeyStoreCertificateSshUpdaterTest {
 		//
 		Assert.assertEquals(invoke(METHOD_TO_HOST_AND_PORT, null, "", Integer.valueOf(port)),
 				HostAndPort.fromParts("", port));
+		//
+	}
+
+	@Test
+	void testTestAndGetAsBoolean() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_TEST_AND_GET_AS_BOOLEAN, null, Boolean.TRUE, null), Boolean.FALSE);
+		//
+		if ((ih = ObjectUtils.getIfNull(ih, IH::new)) != null) {
+			//
+			ih.getAsBoolean = Boolean.TRUE;
+			//
+		} // if
+			//
+		final BooleanSupplier booleanSupplier = Reflection.newProxy(BooleanSupplier.class, ih);
+		//
+		Assert.assertEquals(invoke(METHOD_TEST_AND_GET_AS_BOOLEAN, null, Boolean.TRUE, booleanSupplier),
+				ih != null ? ih.getAsBoolean : null);
+		//
+		if (ih != null) {
+			//
+			ih.getAsBoolean = Boolean.FALSE;
+			//
+		} // if
+			//
+		Assert.assertEquals(invoke(METHOD_TEST_AND_GET_AS_BOOLEAN, null, Boolean.TRUE, booleanSupplier),
+				ih != null ? ih.getAsBoolean : null);
 		//
 	}
 

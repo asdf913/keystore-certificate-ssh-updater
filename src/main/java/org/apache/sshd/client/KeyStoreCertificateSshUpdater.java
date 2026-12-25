@@ -1409,8 +1409,8 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 			//
 			final JFileChooser jfc = new JFileChooser();
 			//
-			if (Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode())
-					&& jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
+			if (testAndGetAsBoolean(Boolean.logicalAnd(!GraphicsEnvironment.isHeadless(), !isTestMode()),
+					() -> jfc.showOpenDialog(null) == JFileChooser.APPROVE_OPTION)) {
 				//
 				setText(tfPublicKey, testAndApply(x -> Boolean.logicalAnd(exists(x), isFile(x)), jfc.getSelectedFile(),
 						KeyStoreCertificateSshUpdater::getAbsolutePath, null));
@@ -1516,6 +1516,10 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 				//
 		} // if
 			//
+	}
+
+	private static boolean testAndGetAsBoolean(final boolean condition, final BooleanSupplier supplier) {
+		return condition && supplier != null && supplier.getAsBoolean();
 	}
 
 	private static int[] toArray(final IntStream instance) {
