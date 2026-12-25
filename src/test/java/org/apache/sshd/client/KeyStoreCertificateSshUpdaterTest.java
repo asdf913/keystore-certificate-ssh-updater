@@ -36,10 +36,12 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
+import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 import java.util.regex.MatchResult;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import javax.net.ssl.HttpsURLConnection;
@@ -463,6 +465,18 @@ class KeyStoreCertificateSshUpdaterTest {
 					//
 				} // if
 					//
+			} else if (proxy instanceof IntStream) {
+				//
+				if (Objects.equals(name, "toArray")) {
+					//
+					return null;
+					//
+				} else if (Objects.equals(name, "filter")) {
+					//
+					return proxy;
+					//
+				} // if
+					//
 			} // if
 				//
 			throw new Throwable(name);
@@ -817,10 +831,15 @@ class KeyStoreCertificateSshUpdaterTest {
 			result = isStatic(m) ? Narcissus.invokeStaticMethod(m, os) : Narcissus.invokeMethod(instance, m, os);
 			//
 			if (contains(Arrays.asList(Integer.TYPE, Boolean.TYPE), getReturnType(m))
-					|| Boolean.logicalAnd(Objects.equals(name, "getClass"),
-							Arrays.equals(parameterTypes, new Class<?>[] { Object.class }))
+					|| Boolean
+							.logicalAnd(
+									Objects.equals(name, "getClass"), Arrays.equals(parameterTypes,
+											new Class<?>[] { Object.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "filter"),
-							Arrays.equals(parameterTypes, new Class<?>[] { Stream.class, Predicate.class }))
+							Boolean.logicalOr(
+									Arrays.equals(parameterTypes, new Class<?>[] { Stream.class, Predicate.class }),
+									Arrays.equals(parameterTypes,
+											new Class<?>[] { IntStream.class, IntPredicate.class })))
 					|| Boolean.logicalAnd(Objects.equals(name, "isOpened"),
 							Arrays.equals(parameterTypes, new Class<?>[] { OpenFuture.class }))
 					|| Boolean.logicalAnd(Objects.equals(name, "getName"),

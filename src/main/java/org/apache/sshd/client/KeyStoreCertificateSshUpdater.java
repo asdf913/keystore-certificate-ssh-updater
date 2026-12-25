@@ -80,6 +80,7 @@ import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
@@ -88,6 +89,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import javax.net.ssl.HttpsURLConnection;
@@ -1474,26 +1476,16 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 						toString(getData(getSystemClipboard(Toolkit.getDefaultToolkit()), DataFlavor.stringFlavor)),
 						x -> new ObjectMapper().readValue(x, Object.class), null));
 				//
-				HostAndPort hostAndPort = null;
+				final HostAndPort hostAndPort = toHostAndPort(toString(get(m, "host")),
+						testAndApply(NumberUtils::isDigits, toString(get(m, "port")), Integer::valueOf, null));
 				//
 				final ListModel<?> model = getModel(jcb);
 				//
-				int[] ints = null;
+				final int[] ints = toArray(filter(IntStream.range(0, getSize(model)),
+						i -> Objects.equals(
+								FileZillaProfile.getHostAndPort(cast(FileZillaProfile.class, getElementAt(model, i))),
+								hostAndPort)));
 				//
-				for (int i = 0; i < getSize(model); i++) {
-					//
-					if (Objects.equals(
-							FileZillaProfile.getHostAndPort(cast(FileZillaProfile.class, getElementAt(model, i))),
-							hostAndPort = ObjectUtils.getIfNull(hostAndPort,
-									() -> toHostAndPort(toString(get(m, "host")), testAndApply(NumberUtils::isDigits,
-											toString(get(m, "port")), Integer::valueOf, null))))) {
-						//
-						ints = ArrayUtils.add(ints, i);
-						//
-					} // if
-						//
-				} // for
-					//
 				if (ints != null && ints.length == 1 && jcb != null) {
 					//
 					jcb.setSelectedIndex(ints[0]);
@@ -1518,6 +1510,10 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 				//
 		} // if
 			//
+	}
+
+	private static int[] toArray(final IntStream instance) {
+		return instance != null ? instance.toArray() : null;
 	}
 
 	private static HostAndPort toHostAndPort(final String host, final Integer port) {
@@ -3208,6 +3204,10 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 	}
 
 	private static <T> Stream<T> filter(final Stream<T> instance, final Predicate<? super T> predicate) {
+		return instance != null ? instance.filter(predicate) : instance;
+	}
+
+	private static IntStream filter(final IntStream instance, final IntPredicate predicate) {
 		return instance != null ? instance.filter(predicate) : instance;
 	}
 
