@@ -528,8 +528,11 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 
 	private static HostAndPort fromParts(final String host, final int port) {
 		//
+		final Stream<Method> stream = testAndApply(Objects::nonNull, HostAndPort.class.getDeclaredMethods(),
+				Arrays::stream, null);
+		//
 		final List<Method> ms = collect(
-				filter(testAndApply(Objects::nonNull, HostAndPort.class.getDeclaredMethods(), Arrays::stream, null),
+				filter(stream,
 						x -> Boolean.logicalAnd(Objects.equals(getName(x), "fromParts"),
 								Arrays.equals(getParameterTypes(x), new Class<?>[] { String.class, Integer.TYPE }))),
 				Collectors.toList());
@@ -1369,8 +1372,11 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 
 	private static File createTempFile(final String prefix, final String suffix) {
 		//
+		final Stream<Method> stream = testAndApply(Objects::nonNull, File.class.getDeclaredMethods(), Arrays::stream,
+				null);
+		//
 		final List<Method> ms = collect(
-				filter(testAndApply(Objects::nonNull, File.class.getDeclaredMethods(), Arrays::stream, null),
+				filter(stream,
 						m -> Boolean.logicalAnd(Objects.equals(getName(m), "createTempFile"),
 								Arrays.equals(getParameterTypes(m), new Class<?>[] { String.class, String.class }))),
 				Collectors.toList());
@@ -1920,8 +1926,11 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 
 	private static MessageDigest getMessageDigest(final String name) {
 		//
+		final Stream<Method> stream = testAndApply(Objects::nonNull, MessageDigest.class.getDeclaredMethods(),
+				Arrays::stream, null);
+		//
 		final List<Method> ms = collect(
-				filter(testAndApply(Objects::nonNull, MessageDigest.class.getDeclaredMethods(), Arrays::stream, null),
+				filter(stream,
 						m -> Boolean.logicalAnd(Objects.equals(getName(m), "getInstance"),
 								Arrays.equals(getParameterTypes(m), new Class<?>[] { String.class }))),
 				Collectors.toList());
@@ -2681,8 +2690,10 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 		//
 		final Certificate[] serverCertificates = getServerCertificates(httpsURLConnection);
 		//
+		final Stream<Certificate> stream = testAndApply(Objects::nonNull, serverCertificates, Arrays::stream, null);
+		//
 		List<Certificate> list = collect(
-				filter(testAndApply(Objects::nonNull, serverCertificates, Arrays::stream, null),
+				filter(stream,
 						x -> isValid(DomainValidator.getInstance(),
 								longestCommonSubstring(url,
 										getName(getSubjectX500Principal(cast(X509Certificate.class, x)))))),
