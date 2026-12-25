@@ -1474,20 +1474,8 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 						toString(getData(getSystemClipboard(Toolkit.getDefaultToolkit()), DataFlavor.stringFlavor)),
 						x -> new ObjectMapper().readValue(x, Object.class), null));
 				//
-				final String host = toString(get(m, "host"));
-				//
 				HostAndPort hostAndPort = null;
 				//
-				if (host != null) {
-					//
-					final Number port = testAndApply(NumberUtils::isDigits, toString(get(m, "port")), Integer::valueOf,
-							null);
-					//
-					hostAndPort = port != null ? HostAndPort.fromParts(host, port.intValue())
-							: HostAndPort.fromHost(host);
-					//
-				} // if
-					//
 				final ListModel<?> model = getModel(jcb);
 				//
 				int[] ints = null;
@@ -1496,7 +1484,9 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 					//
 					if (Objects.equals(
 							FileZillaProfile.getHostAndPort(cast(FileZillaProfile.class, getElementAt(model, i))),
-							hostAndPort)) {
+							hostAndPort = ObjectUtils.getIfNull(hostAndPort,
+									() -> toHostAndPort(toString(get(m, "host")), testAndApply(NumberUtils::isDigits,
+											toString(get(m, "port")), Integer::valueOf, null))))) {
 						//
 						ints = ArrayUtils.add(ints, i);
 						//
@@ -1528,6 +1518,30 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 				//
 		} // if
 			//
+	}
+
+	private static HostAndPort toHostAndPort(final String host, final Integer port) {
+		//
+		if (host == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(host), FieldUtils::getAllFieldsList, null)),
+						x -> Objects.equals(getName(x), VALUE)), Collectors.toList()),
+				x -> get(x, 0), null);
+		//
+		if (field != null && Narcissus.getField(host, field) == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		return port != null ? HostAndPort.fromParts(host, port.intValue()) : HostAndPort.fromHost(host);
+		//
 	}
 
 	private static <E> ComboBoxModel<E> getModel(final JComboBox<E> instance) {

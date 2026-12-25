@@ -69,6 +69,7 @@ import org.apache.sshd.client.future.AuthFuture;
 import org.apache.sshd.client.future.OpenFuture;
 import org.apache.sshd.client.session.ClientSession;
 import org.apache.sshd.client.session.ClientSessionCreator;
+import org.apache.sshd.common.SshConstants;
 import org.apache.sshd.common.auth.PasswordHolder;
 import org.apache.sshd.common.auth.UsernameHolder;
 import org.apache.sshd.common.config.keys.loader.KeyPairResourceLoader;
@@ -85,6 +86,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 import com.google.common.collect.Multimap;
+import com.google.common.net.HostAndPort;
 import com.google.common.reflect.Reflection;
 
 import io.github.toolfactory.narcissus.Narcissus;
@@ -93,7 +95,7 @@ class KeyStoreCertificateSshUpdaterTest {
 
 	private static Method METHOD_ADD, METHOD_GET_NAME, METHOD_GET_CLASS, METHOD_NEW_DOCUMENT_BUILDER,
 			METHOD_ADD_CHARACTER, METHOD_IS_STATIC, METHOD_CAST, METHOD_GET_AS_BOOLEAN_AND_GET,
-			METHOD_IS_ASSIGNABLE_FROM, METHOD_ANY_MATCH, METHOD_STARTS_WITH = null;
+			METHOD_IS_ASSIGNABLE_FROM, METHOD_ANY_MATCH, METHOD_STARTS_WITH, METHOD_TO_HOST_AND_PORT = null;
 
 	@BeforeClass
 	static void beforeClass() throws NoSuchMethodException {
@@ -125,6 +127,9 @@ class KeyStoreCertificateSshUpdaterTest {
 		(METHOD_ANY_MATCH = clz.getDeclaredMethod("anyMatch", Stream.class, Predicate.class)).setAccessible(true);
 		//
 		(METHOD_STARTS_WITH = clz.getDeclaredMethod("startsWith", String.class, String.class)).setAccessible(true);
+		//
+		(METHOD_TO_HOST_AND_PORT = clz.getDeclaredMethod("toHostAndPort", String.class, Integer.class))
+				.setAccessible(true);
 		//
 	}
 
@@ -989,6 +994,18 @@ class KeyStoreCertificateSshUpdaterTest {
 				Boolean.FALSE);
 		//
 		Assert.assertEquals(invoke(METHOD_STARTS_WITH, null, "", ""), Boolean.TRUE);
+		//
+	}
+
+	@Test
+	void testToHostAndPort() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_TO_HOST_AND_PORT, null, "", null), HostAndPort.fromHost(""));
+		//
+		final int port = SshConstants.DEFAULT_PORT;
+		//
+		Assert.assertEquals(invoke(METHOD_TO_HOST_AND_PORT, null, "", Integer.valueOf(port)),
+				HostAndPort.fromParts("", port));
 		//
 	}
 
