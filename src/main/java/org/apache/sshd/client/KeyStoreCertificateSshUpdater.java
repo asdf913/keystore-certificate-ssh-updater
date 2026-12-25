@@ -95,6 +95,7 @@ import javax.net.ssl.SSLPeerUnverifiedException;
 import javax.security.auth.x500.X500Principal;
 import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
+import javax.swing.ComboBoxModel;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -1487,7 +1488,7 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 					//
 				} // if
 					//
-				final ListModel<?> model = jcb != null ? jcb.getModel() : null;
+				final ListModel<?> model = getModel(jcb);
 				//
 				int[] ints = null;
 				//
@@ -1527,6 +1528,10 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 				//
 		} // if
 			//
+	}
+
+	private static <E> ComboBoxModel<E> getModel(final JComboBox<E> instance) {
+		return instance != null ? instance.getModel() : null;
 	}
 
 	private static Object getData(final Clipboard instance, final DataFlavor dataFlavor)
