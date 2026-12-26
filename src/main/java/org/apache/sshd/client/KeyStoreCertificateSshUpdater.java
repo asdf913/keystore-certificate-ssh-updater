@@ -36,6 +36,7 @@ import java.lang.reflect.Member;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
+import java.math.BigInteger;
 import java.net.InetSocketAddress;
 import java.net.URL;
 import java.net.URLConnection;
@@ -2576,6 +2577,24 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 		//
 	}
 
+	private static BigInteger getSerialNumber(final X509Certificate instance) {
+		//
+		if (instance == null) {
+			//
+			return null;
+			//
+		} // if
+			//
+		final Field field = testAndApply(x -> size(x) == 1,
+				collect(filter(
+						stream(testAndApply(Objects::nonNull, getClass(instance), FieldUtils::getAllFieldsList, null)),
+						f -> Objects.equals(getName(f), "info")), Collectors.toList()),
+				x -> get(x, 0), null);
+		//
+		return field == null || Narcissus.getField(instance, field) != null ? instance.getSerialNumber() : null;
+		//
+	}
+
 	private static Date getNotBefore(final X509Certificate instance) {
 		//
 		if (instance == null) {
@@ -2711,7 +2730,9 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 			//
 		} // for
 			//
-		if (size(result) == 0) {
+		final int size = size(result);
+		//
+		if (size == 0) {
 			//
 			final Multimap<String, Certificate> multimap = collect(
 					testAndApply(Objects::nonNull, serverCertificates, Arrays::stream, null),
@@ -2731,6 +2752,27 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 				//
 			} // if
 				//
+		} else if (size > 1) {
+			//
+			List<BigInteger> serialNumbers = null;
+			//
+			BigInteger serialNumber = null;
+			//
+			for (int i = size(result) - 1; i >= 0; i--) {
+				//
+				if (contains(serialNumbers = ObjectUtils.getIfNull(serialNumbers, ArrayList::new),
+						serialNumber = getSerialNumber(cast(X509Certificate.class, get(result, i))))) {
+					//
+					result.remove(i);
+					//
+				} else {
+					//
+					add(serialNumbers, serialNumber);
+					//
+				} // if
+					//
+			} // for
+				//
 		} // if
 			//
 		disconnect(httpsURLConnection);
@@ -2743,6 +2785,10 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 			//
 		return testAndApply(x -> size(x) == 1, result, x -> get(x, 0), null);
 		//
+	}
+
+	private static boolean contains(final Collection<?> instance, final Object item) {
+		return instance != null && instance.contains(item);
 	}
 
 	private static <K, V> void putAll(final Multimap<K, V> instance,

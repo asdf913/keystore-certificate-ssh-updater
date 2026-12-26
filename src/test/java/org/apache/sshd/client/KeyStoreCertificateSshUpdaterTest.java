@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64.Encoder;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
@@ -98,7 +99,7 @@ class KeyStoreCertificateSshUpdaterTest {
 	private static Method METHOD_ADD, METHOD_GET_NAME, METHOD_GET_CLASS, METHOD_NEW_DOCUMENT_BUILDER,
 			METHOD_ADD_CHARACTER, METHOD_IS_STATIC, METHOD_CAST, METHOD_GET_AS_BOOLEAN_AND_GET,
 			METHOD_IS_ASSIGNABLE_FROM, METHOD_ANY_MATCH, METHOD_STARTS_WITH, METHOD_TO_HOST_AND_PORT,
-			METHOD_TEST_AND_GET_AS_BOOLEAN = null;
+			METHOD_TEST_AND_GET_AS_BOOLEAN, METHOD_CONTAINS = null;
 
 	@BeforeClass
 	static void beforeClass() throws NoSuchMethodException {
@@ -137,12 +138,14 @@ class KeyStoreCertificateSshUpdaterTest {
 		(METHOD_TEST_AND_GET_AS_BOOLEAN = clz.getDeclaredMethod("testAndGetAsBoolean", Boolean.TYPE,
 				BooleanSupplier.class)).setAccessible(true);
 		//
+		(METHOD_CONTAINS = clz.getDeclaredMethod("contains", Collection.class, Object.class)).setAccessible(true);
+		//
 	}
 
 	private static class IH implements InvocationHandler {
 
 		private Boolean add, test, containsKey, isSuccess, hasMoreElements, isOpened, getAsBoolean, isAnnotationPresent,
-				put, putAll, anyMatch = null;
+				put, putAll, anyMatch, contains = null;
 
 		private Integer size, length, modifiers, applyAsInt = null;
 
@@ -172,6 +175,10 @@ class KeyStoreCertificateSshUpdaterTest {
 				} else if (Objects.equals(name, "stream")) {
 					//
 					return null;
+					//
+				} else if (Objects.equals(name, "contains")) {
+					//
+					return contains;
 					//
 				} // if
 					//
@@ -1056,6 +1063,13 @@ class KeyStoreCertificateSshUpdaterTest {
 			//
 		Assert.assertEquals(invoke(METHOD_TEST_AND_GET_AS_BOOLEAN, null, Boolean.TRUE, booleanSupplier),
 				ih != null ? ih.getAsBoolean : null);
+		//
+	}
+
+	@Test
+	void testContains() throws IllegalAccessException, InvocationTargetException {
+		//
+		Assert.assertEquals(invoke(METHOD_CONTAINS, null, Collections.emptySet(), null), Boolean.FALSE);
 		//
 	}
 
