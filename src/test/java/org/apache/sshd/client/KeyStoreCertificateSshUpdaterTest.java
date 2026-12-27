@@ -80,6 +80,8 @@ import org.apache.sshd.common.future.VerifiableFuture;
 import org.apache.sshd.common.session.SessionHolder;
 import org.apache.sshd.sftp.client.SftpClient;
 import org.apache.sshd.sftp.client.SftpClientFactory;
+import org.d2ab.function.ObjObjIntConsumer;
+import org.d2ab.function.ObjObjIntPredicate;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
@@ -99,7 +101,7 @@ class KeyStoreCertificateSshUpdaterTest {
 	private static Method METHOD_ADD, METHOD_GET_NAME, METHOD_GET_CLASS, METHOD_NEW_DOCUMENT_BUILDER,
 			METHOD_ADD_CHARACTER, METHOD_IS_STATIC, METHOD_CAST, METHOD_GET_AS_BOOLEAN_AND_GET,
 			METHOD_IS_ASSIGNABLE_FROM, METHOD_ANY_MATCH, METHOD_STARTS_WITH, METHOD_TO_HOST_AND_PORT,
-			METHOD_TEST_AND_GET_AS_BOOLEAN, METHOD_CONTAINS = null;
+			METHOD_TEST_AND_GET_AS_BOOLEAN, METHOD_CONTAINS, METHOD_TEST_AND_ACCEPT = null;
 
 	@BeforeClass
 	static void beforeClass() throws NoSuchMethodException {
@@ -140,12 +142,15 @@ class KeyStoreCertificateSshUpdaterTest {
 		//
 		(METHOD_CONTAINS = clz.getDeclaredMethod("contains", Collection.class, Object.class)).setAccessible(true);
 		//
+		(METHOD_TEST_AND_ACCEPT = clz.getDeclaredMethod("testAndAccept", ObjObjIntPredicate.class, Object.class,
+				Object.class, Integer.TYPE, ObjObjIntConsumer.class, ObjObjIntConsumer.class)).setAccessible(true);
+		//
 	}
 
 	private static class IH implements InvocationHandler {
 
 		private Boolean add, test, containsKey, isSuccess, hasMoreElements, isOpened, getAsBoolean, isAnnotationPresent,
-				put, putAll, anyMatch, contains = null;
+				put, putAll, anyMatch, contains, remove = null;
 
 		private Integer size, length, modifiers, applyAsInt = null;
 
@@ -179,6 +184,10 @@ class KeyStoreCertificateSshUpdaterTest {
 				} else if (Objects.equals(name, "contains")) {
 					//
 					return contains;
+					//
+				} else if (Objects.equals(name, "remove")) {
+					//
+					return remove;
 					//
 				} // if
 					//
@@ -230,22 +239,11 @@ class KeyStoreCertificateSshUpdaterTest {
 					//
 				} // if
 					//
-			} else if (proxy instanceof Predicate) {
+			} else if (or(proxy instanceof Predicate, proxy instanceof BiPredicate, proxy instanceof ObjObjIntPredicate)
+					&& Objects.equals(name, "test")) {
 				//
-				if (Objects.equals(name, "test")) {
-					//
-					return test;
-					//
-				} // if
-					//
-			} else if (proxy instanceof BiPredicate) {
+				return test;
 				//
-				if (Objects.equals(name, "test")) {
-					//
-					return test;
-					//
-				} // if
-					//
 			} else if (proxy instanceof Entry) {
 				//
 				if (contains(Arrays.asList("getValue", "getKey"), name)) {
@@ -492,6 +490,10 @@ class KeyStoreCertificateSshUpdaterTest {
 				//
 			throw new Throwable(name);
 			//
+		}
+
+		private static boolean or(final boolean a, final boolean b, final boolean c) {
+			return a || b || c;
 		}
 
 	}
@@ -1070,6 +1072,20 @@ class KeyStoreCertificateSshUpdaterTest {
 	void testContains() throws IllegalAccessException, InvocationTargetException {
 		//
 		Assert.assertEquals(invoke(METHOD_CONTAINS, null, Collections.emptySet(), null), Boolean.FALSE);
+		//
+	}
+
+	@Test
+	void testTestAndAccept() throws IllegalAccessException, InvocationTargetException {
+		//
+		if ((ih = ObjectUtils.getIfNull(ih, IH::new)) != null) {
+			//
+			ih.test = Boolean.FALSE;
+			//
+		} // if
+			//
+		Assert.assertNull(invoke(METHOD_TEST_AND_ACCEPT, null, Reflection.newProxy(ObjObjIntPredicate.class, ih), null,
+				null, Integer.valueOf(1), null, null));
 		//
 	}
 

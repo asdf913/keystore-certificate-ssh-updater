@@ -172,6 +172,8 @@ import org.apache.sshd.putty.PuttyKeyUtils;
 import org.apache.sshd.sftp.client.SftpClient;
 import org.apache.sshd.sftp.client.SftpClientFactory;
 import org.d2ab.function.ObjIntPredicate;
+import org.d2ab.function.ObjObjIntConsumer;
+import org.d2ab.function.ObjObjIntPredicate;
 import org.javatuples.Quartet;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
@@ -2756,21 +2758,13 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 			//
 			List<BigInteger> serialNumbers = null;
 			//
-			BigInteger serialNumber = null;
-			//
 			for (int i = size(result) - 1; i >= 0; i--) {
 				//
-				if (contains(serialNumbers = ObjectUtils.getIfNull(serialNumbers, ArrayList::new),
-						serialNumber = getSerialNumber(cast(X509Certificate.class, get(result, i))))) {
-					//
-					result.remove(i);
-					//
-				} else {
-					//
-					add(serialNumbers, serialNumber);
-					//
-				} // if
-					//
+				testAndAccept((a, b, c) -> contains(a, b),
+						serialNumbers = ObjectUtils.getIfNull(serialNumbers, ArrayList::new),
+						getSerialNumber(cast(X509Certificate.class, get(result, i))), i, (a, b, c) -> remove(a, c),
+						(a, b, c) -> add(a, b));
+				//
 			} // for
 				//
 		} // if
@@ -2785,6 +2779,12 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 			//
 		return testAndApply(x -> size(x) == 1, result, x -> get(x, 0), null);
 		//
+	}
+
+	private static void remove(final Collection<?> instance, final int index) {
+		if (instance != null) {
+			instance.remove(index);
+		}
 	}
 
 	private static boolean contains(final Collection<?> instance, final Object item) {
@@ -3080,6 +3080,22 @@ public class KeyStoreCertificateSshUpdater extends JPanel implements ActionListe
 	private static <T, E extends Exception> void accept(final FailableConsumer<T, E> instance, final T value) throws E {
 		if (instance != null) {
 			instance.accept(value);
+		}
+	}
+
+	private static <T, U> void testAndAccept(final ObjObjIntPredicate<T, U> predicate, final T t, final U u,
+			final int integer, final ObjObjIntConsumer<T, U> consumerTrue,
+			final ObjObjIntConsumer<T, U> consumerFalse) {
+		if (predicate != null && predicate.test(t, u, integer)) {
+			accept(consumerTrue, t, u, integer);
+		} else {
+			accept(consumerFalse, t, u, integer);
+		}
+	}
+
+	private static <T, U> void accept(final ObjObjIntConsumer<T, U> instance, final T t, final U u, final int integer) {
+		if (instance != null) {
+			instance.accept(t, u, integer);
 		}
 	}
 
