@@ -41,7 +41,7 @@ Double click the jar under <b>Microsoft Windows</b> or <b>Apple MacOS</b>.
 ### Screen shot
 
 #### Linux
-<img width="460" height="413" alt="image" src="https://github.com/user-attachments/assets/0447846a-4a0e-49af-834d-8b227f84ceb5" />
+<img width="460" height="446" alt="image" src="https://github.com/user-attachments/assets/273f5239-f1bb-4e10-8d81-44d2c81c0f04" />
 
 ## Default Key Store Password
 
