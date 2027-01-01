@@ -38,10 +38,44 @@
 
 Double click the jar under <b>Microsoft Windows</b> or <b>Apple MacOS</b>.
 
+
 ### Screen shot
 
 #### Linux
 <img width="460" height="446" alt="image" src="https://github.com/user-attachments/assets/273f5239-f1bb-4e10-8d81-44d2c81c0f04" />
+
+### Read System clipboard
+
+The <b>Read System Clipboard</b> button read the system clipboard and then parse the string into a map.
+The program map the properties of map into text fields.
+<table>
+<tbody>
+<tr>
+<td>
+<pre>{
+    "host": "127.0.0.1",
+    "port": "22",
+    "keyStore": "cacerts",
+    "url": "http://www.z.cn"
+}</pre>
+</td><td>
+<table>
+<tbody>
+<tr><th>Property</th><th>Text&nbsp;Field</th></tr>
+<tr><td>host</td><td>Host</td></tr>
+<tr><td>port</td><td>Port</td></tr>
+<tr><td>keyStore</td><td>Key&nbsp;Store&nbsp;Path</td></tr>
+<tr><td>url</td><td>URL</td></tr>
+</tbody>
+</table>
+</td>
+</tr>
+<tr>
+<td><img width="495" height="215" alt="image" src="https://github.com/user-attachments/assets/7633f5a5-26c0-4cfc-8dd4-a5f704bfdf25" /></td>
+<td><img width="460" height="446" alt="image" src="https://github.com/user-attachments/assets/6a7ed685-9e5d-41a9-9378-e60e3223ad7b" /></td>
+</tr>
+</tbody>
+</table>
 
 ## Default Key Store Password
 
